@@ -10,7 +10,7 @@ README.md
 *.log
 
 # Environment files
-# .env
+.env
 .env.local
 
 # IDE files
@@ -31,3 +31,6 @@ node_modules/
 # Drupal specific
 web/sites/default/settings.local.php
 web/sites/default/files/
+
+# Composer
+vendor/

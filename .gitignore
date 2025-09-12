@@ -27,9 +27,14 @@
 /web/sites/*/files
 /web/sites/*/private
 /web/sites/simpletest
+/web/sites/*/tmp
+/web/sites/*/cache
+/web/sites/*/css
+/web/sites/*/js
+/web/sites/*/php
 
 # Ignore local sync and dumps
-/sync/*
+/sync/*/*.htaccess
 !/sync/.gitkeep
 
 # ------------------------------------------------------------------------------
