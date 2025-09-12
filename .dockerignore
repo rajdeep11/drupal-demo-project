@@ -1,0 +1,33 @@
+# Version control
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Logs
+*.log
+
+# Environment files
+# .env
+.env.local
+
+# IDE files
+.vscode
+.idea
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+
+# Node modules if any
+node_modules/
+
+# Drupal specific
+web/sites/default/settings.local.php
+web/sites/default/files/

@@ -1,0 +1,6 @@
+name: Test Module
+type: module
+description: 'A simple custom module to test detection, enabling, and loading in Drupal.'
+core_version_requirement: ^10
+package: Custom
+version: '1.0'

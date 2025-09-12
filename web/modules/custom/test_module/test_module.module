@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * @file
+ * Contains test_module.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function test_module_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.test_module':
+      return [
+        '#markup' => t('This is a test module to verify custom module functionality.'),
+      ];
+  }
+}

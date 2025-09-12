@@ -1,0 +1,39 @@
+services:
+  drupal:
+    build: .
+    container_name: drupal-demo-app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/var/www/html/web
+      - ./sync:/var/www/html/sync
+    depends_on:
+      mysql-service:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - drupal-network
+
+  mysql-service:
+    image: mysql:8.0
+    container_name: drupal-demo-db
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sync/db_dump:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
+    networks:
+      - drupal-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+volumes:
+  db_data:
+
+networks:
+  drupal-network:
