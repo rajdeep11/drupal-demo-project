@@ -45,18 +45,24 @@ jobs:
     runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the test job
     needs: build             # Depends on build job to complete first
 
+    env:
+      MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
+      MYSQL_USER: ${{ secrets.MYSQL_USER }}
+      MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+
     services:
       mysql:                 # Define MySQL as a service container
         image: mysql:8.0  # Use latest MySQL 8.0 Docker image
-        env:                 # Environment variables from GitHub secrets
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
-          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
-          MYSQL_USER: ${{ secrets.MYSQL_USER }}
-          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+        env:                 # Environment variables from job env
+          MYSQL_ROOT_PASSWORD: $MYSQL_ROOT_PASSWORD
+          MYSQL_DATABASE: $MYSQL_DATABASE
+          MYSQL_USER: $MYSQL_USER
+          MYSQL_PASSWORD: $MYSQL_PASSWORD
         ports:
           - 3306:3306        # Expose MySQL port 3306 to the job container
         options: >-          # Health check ensures MySQL is ready before use
-          --health-cmd="mysqladmin ping -h localhost -uroot -p${{ secrets.MYSQL_ROOT_PASSWORD }}"
+          --health-cmd="mysqladmin ping -h localhost -uroot -p$MYSQL_ROOT_PASSWORD"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -85,7 +91,7 @@ jobs:
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true  
           # Copy example settings.local.php if available (ignore errors if missing)
           ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
-            --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
+            --db-url=mysql://$MYSQL_USER:$MYSQL_PASSWORD@127.0.0.1:3306/$MYSQL_DATABASE -y
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
 
       - name: Run PHP CodeSniffer (Drupal standards)
