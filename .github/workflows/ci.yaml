@@ -88,6 +88,9 @@ jobs:
           name: vendor-artifacts
           path: vendor
 
+      - name: Make vendor binaries executable
+        run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after artifact download
+
       - name: Prepare Drupal site
         run: |
           mkdir -p web/sites/default/files                # Create files directory
