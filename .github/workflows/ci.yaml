@@ -24,26 +24,6 @@ jobs:
       - name: Validate Composer files
         run: composer validate --strict     # Ensure composer.json/lock are valid
 
-      - name: Cache Composer dependencies
-        uses: actions/cache@v4             # Cache vendor/ folder between builds
-        with:
-          path: vendor                     # Directory to cache
-          key: composer-${{ hashFiles('**/composer.lock') }}  # Cache key based on lock file
-          restore-keys: composer-          # Restore from nearest matching cache if available
-
-      - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
-        # Installs project dependencies from composer.json without prompts, with optimized settings
-
-      - name: Make vendor binaries executable
-        run: chmod +x vendor/bin/*
-
-      - name: Upload vendor directory
-        uses: actions/upload-artifact@v4
-        with:
-          name: vendor-artifacts
-          path: vendor
-
   test:
     runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the test job
     needs: build             # Depends on build job to complete first
@@ -82,14 +62,12 @@ jobs:
           extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl  # Required PHP extensions for Drupal
           coverage: none                   # Disable code coverage tools (not needed here)
 
-      - name: Download vendor directory
-        uses: actions/download-artifact@v4
-        with:
-          name: vendor-artifacts
-          path: vendor
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+        # Installs project dependencies from composer.json without prompts, with optimized settings
 
       - name: Make vendor binaries executable
-        run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after artifact download
+        run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after composer install
 
       - name: Prepare Drupal site
         run: |
