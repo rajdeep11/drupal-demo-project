@@ -1,14 +1,18 @@
 name: Drupal CI   # Name of the workflow shown in GitHub Actions UI
+# This workflow adheres to Drupal CI standards by using a clear name and standard triggers for automated testing
 
 on:
   push:
     branches: [ master ]      # Trigger workflow on push to the master branch
+    # Standard practice for Drupal projects to trigger CI on master branch pushes
   pull_request:
     branches: [ master ]      # Trigger workflow on PRs targeting the master branch
+    # Ensures code quality checks on pull requests as per Drupal contribution guidelines
 
 jobs:
   build:
     runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the job
+    # Build job adheres to Drupal CI standards by using a stable Ubuntu environment for dependency validation
 
     steps:
       - name: Checkout code
@@ -16,6 +20,7 @@ jobs:
 
       - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2   # GitHub Action to configure PHP
+        # PHP setup follows Drupal standards by installing required extensions for core functionality
         with:
           php-version: '8.3'            # Use PHP 8.3 (latest stable)
           extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl  # Required PHP extensions for Drupal
@@ -23,10 +28,12 @@ jobs:
 
       - name: Validate Composer files
         run: composer validate --strict     # Ensure composer.json/lock are valid
+        # Composer validation step ensures dependency files are correct as per Drupal best practices
 
   test:
     runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the test job
     needs: build             # Depends on build job to complete first
+    # Test job adheres to Drupal CI standards by executing tests after successful build validation
 
     env:
       MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
@@ -38,11 +45,13 @@ jobs:
     services:
       mysql:                 # Define MySQL as a service container
         image: mysql:8.0  # Use latest MySQL 8.0 Docker image
+        # MySQL service setup adheres to Drupal standards for database testing with health checks
         env:                 # Environment variables from job env
-          MYSQL_ROOT_PASSWORD: $MYSQL_ROOT_PASSWORD
-          MYSQL_DATABASE: $MYSQL_DATABASE
-          MYSQL_USER: $MYSQL_USER
-          MYSQL_PASSWORD: $MYSQL_PASSWORD
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
+          MYSQL_USER: ${{ secrets.MYSQL_USER }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+
         ports:
           - 3306:3306        # Expose MySQL port 3306 to the job container
         options: >-          # Health check ensures MySQL is ready before use
@@ -57,6 +66,7 @@ jobs:
 
       - name: Set up PHP 8.3
         uses: shivammathur/setup-php@v2   # GitHub Action to configure PHP
+        # PHP setup in test job follows Drupal standards for testing environment
         with:
           php-version: '8.3'            # Use PHP 8.3 (latest stable)
           extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl  # Required PHP extensions for Drupal
@@ -65,9 +75,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
         # Installs project dependencies from composer.json without prompts, with optimized settings
+        # Composer install step ensures all dependencies are installed as per Drupal project requirements
 
       - name: Make vendor binaries executable
         run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after composer install
+        # Making binaries executable follows Drupal best practices for tool usage
 
       - name: Prepare Drupal site
         run: |
@@ -78,17 +90,21 @@ jobs:
           ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
             --db-url=mysql://$MYSQL_USER:$MYSQL_PASSWORD@127.0.0.1:3306/$MYSQL_DATABASE -y
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
+        # Drupal site preparation follows standard installation process for testing
 
       - name: Create tests logs directory
         run: mkdir -p tests/logs
+        # Creating logs directory for test outputs as per Drupal testing standards
 
       - name: Run PHP CodeSniffer (Drupal standards)
         run: ./vendor/bin/phpcs --standard=Drupal,DrupalPractice web/modules/custom
         # Run PHPCS on custom modules to enforce Drupal coding standards
+        # PHPCS step enforces Drupal coding standards on custom code
 
       - name: Run PHPUnit tests
         run: ./vendor/bin/phpunit --configuration phpunit.xml.dist
         # Run PHPUnit tests using the configuration file
+        # PHPUnit execution follows Drupal testing best practices
 
       - name: Upload PHPUnit results
         if: failure()
@@ -96,3 +112,4 @@ jobs:
         with:
           name: phpunit-results
           path: tests/logs/
+        # Uploading test results on failure aids in debugging as per CI standards
