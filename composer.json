@@ -88,11 +88,9 @@
         "pre-update-cmd": [
             "DrupalProject\\composer\\ScriptHandler::checkComposerVersion"
         ],
-        "post-install-cmd": [
-            "vendor/bin/drush cr"
-        ],
-        "post-update-cmd": [
-            "vendor/bin/drush cr"
-        ]
+    "post-install-cmd": [
+    ],
+    "post-update-cmd": [
+    ]
     }
 }
