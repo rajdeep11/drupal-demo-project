@@ -35,6 +35,9 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
         # Installs project dependencies from composer.json without prompts, with optimized settings
 
+      - name: Make vendor binaries executable
+        run: chmod +x vendor/bin/*
+
       - name: Upload vendor directory
         uses: actions/upload-artifact@v4
         with:
@@ -50,6 +53,7 @@ jobs:
       MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
       MYSQL_USER: ${{ secrets.MYSQL_USER }}
       MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+      SIMPLETEST_DB: mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }}
 
     services:
       mysql:                 # Define MySQL as a service container
@@ -93,6 +97,9 @@ jobs:
           ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
             --db-url=mysql://$MYSQL_USER:$MYSQL_PASSWORD@127.0.0.1:3306/$MYSQL_DATABASE -y
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
+
+      - name: Create tests logs directory
+        run: mkdir -p tests/logs
 
       - name: Run PHP CodeSniffer (Drupal standards)
         run: ./vendor/bin/phpcs --standard=Drupal,DrupalPractice web/modules/custom
