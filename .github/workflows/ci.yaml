@@ -36,26 +36,26 @@ jobs:
     # Test job adheres to Drupal CI standards by executing tests after successful build validation
 
     env:
-      MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
-      MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
-      MYSQL_USER: ${{ secrets.MYSQL_USER }}
-      MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
-      SIMPLETEST_DB: mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }}
+      MYSQL_ROOT_PASSWORD: mysql_root_password
+      MYSQL_DATABASE: drupal
+      MYSQL_USER: mysql_user
+      MYSQL_PASSWORD: mysql_password
+      SIMPLETEST_DB: mysql://mysql_user:mysql_password@127.0.0.1:3306/drupal
 
     services:
       mysql:                 # Define MySQL as a service container
         image: mysql:8.0  # Use latest MySQL 8.0 Docker image
         # MySQL service setup adheres to Drupal standards for database testing with health checks
         env:                 # Environment variables from job env
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
-          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
-          MYSQL_USER: ${{ secrets.MYSQL_USER }}
-          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          MYSQL_ROOT_PASSWORD: mysql_root_password
+          MYSQL_DATABASE: drupal
+          MYSQL_USER: mysql_user
+          MYSQL_PASSWORD: mysql_password
 
         ports:
           - 3306:3306        # Expose MySQL port 3306 to the job container
         options: >-          # Health check ensures MySQL is ready before use
-          --health-cmd="mysqladmin ping -h localhost -uroot -p$MYSQL_ROOT_PASSWORD"
+          --health-cmd="mysqladmin ping -h localhost -uroot -pmysql_root_password"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -88,7 +88,7 @@ jobs:
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true  
           # Copy example settings.local.php if available (ignore errors if missing)
           ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
-            --db-url=mysql://$MYSQL_USER:$MYSQL_PASSWORD@127.0.0.1:3306/drupal-demo -y
+            --db-url=mysql://mysql_user:mysql_password@127.0.0.1:3306/drupal -y
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
         # Drupal site preparation follows standard installation process for testing
 
