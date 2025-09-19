@@ -76,8 +76,12 @@ jobs:
           coverage: none
 
       - name: Install Composer (with dev dependencies)
-        run: composer install   # Include dev packages for tests
+        run: |
+          rm -rf vendor     # Remove artifact vendor (prod-only deps)
+          composer install  # Fresh install with dev deps
 
+      - name: Verify Drush is available
+        run: vendor/bin/drush --version
       - name: Install Drupal (using Drush)
         run: |
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php
