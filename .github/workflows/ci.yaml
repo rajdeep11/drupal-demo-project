@@ -40,7 +40,7 @@ jobs:
       MYSQL_DATABASE: drupal-demo
       MYSQL_USER: mysql_admin
       MYSQL_PASSWORD: mysql_admin123
-      SIMPLETEST_DB: mysql://mysql_admin:mysql_admin123@mysql:3306/drupal
+      SIMPLETEST_DB: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
 
     services:
       mysql:                 # Define MySQL as a service container
