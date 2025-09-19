@@ -81,9 +81,7 @@ jobs:
       - name: Install Drupal (using Drush)
         run: |
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php
-          drush si standard \
-            --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} \
-            -y
+          vendor/bin/drush si standard --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
         # Installs Drupal site using Drush + DB service
 
       - name: Run PHPUnit unit tests
