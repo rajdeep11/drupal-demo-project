@@ -36,26 +36,26 @@ jobs:
     # Test job adheres to Drupal CI standards by executing tests after successful build validation
 
     env:
-      MYSQL_ROOT_PASSWORD: mysql_root_password
-      MYSQL_DATABASE: drupal
-      MYSQL_USER: mysql_user
-      MYSQL_PASSWORD: mysql_password
-      SIMPLETEST_DB: mysql://mysql_user:mysql_password@mysql:3306/drupal
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: drupal-demo
+      MYSQL_USER: mysql_admin
+      MYSQL_PASSWORD: mysql_admin123
+      SIMPLETEST_DB: mysql://mysql_admin:mysql_admin123@mysql:3306/drupal
 
     services:
       mysql:                 # Define MySQL as a service container
         image: mysql:8.0  # Use latest MySQL 8.0 Docker image
         # MySQL service setup adheres to Drupal standards for database testing with health checks
         env:                 # Environment variables from job env
-          MYSQL_ROOT_PASSWORD: mysql_root_password
-          MYSQL_DATABASE: drupal
-          MYSQL_USER: mysql_user
-          MYSQL_PASSWORD: mysql_password
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: drupal-demo
+          MYSQL_USER: mysql_admin
+          MYSQL_PASSWORD: mysql_admin123
 
         ports:
           - 3306:3306        # Expose MySQL port 3306 to the job container
         options: >-          # Health check ensures MySQL is ready before use
-          --health-cmd="mysqladmin ping -h localhost -uroot -pmysql_root_password"
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot_password"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -83,7 +83,7 @@ jobs:
 
       - name: Configure MySQL user
         run: |
-          mysql -h 127.0.0.1 -uroot -pmysql_root_password -e "
+          mysql -h 127.0.0.1 -uroot -proot_password -e "
             CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
             GRANT ALL PRIVILEGES ON *.* TO '${MYSQL_USER}'@'%' WITH GRANT OPTION;
             FLUSH PRIVILEGES;"
