@@ -81,9 +81,12 @@ jobs:
         run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after composer install
         # Making binaries executable follows Drupal best practices for tool usage
 
-      - name: Create Drupal DB user
-        run: mysql -h 127.0.0.1 -u root -pmysql_root_password -e "CREATE USER 'drupal'@'%' IDENTIFIED BY ''; CREATE USER 'drupal'@'localhost' IDENTIFIED BY ''; GRANT ALL PRIVILEGES ON drupal.* TO 'drupal'@'%'; GRANT ALL PRIVILEGES ON drupal.* TO 'drupal'@'localhost'; FLUSH PRIVILEGES;"
-        # Create the 'drupal' user in MySQL with no password and privileges from any host and localhost to fix access denied error
+      - name: Configure MySQL user
+        run: |
+          mysql -h 127.0.0.1 -uroot -pmysql_root_password -e "
+            CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
+            GRANT ALL PRIVILEGES ON *.* TO '${MYSQL_USER}'@'%' WITH GRANT OPTION;
+            FLUSH PRIVILEGES;"
 
       - name: Prepare Drupal site
         run: |
@@ -91,8 +94,9 @@ jobs:
           chmod -R 777 web/sites/default/files            # Make it writable
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true
           # Copy example settings.local.php if available (ignore errors if missing)
-          ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
-            --db-url=mysql://drupal@127.0.0.1:3306/drupal -y
+          ./vendor/bin/drush si standard \               # Install Drupal with 'standard' profile
+            --db-url=mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@127.0.0.1:3306/${MYSQL_DATABASE} -y
+
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
         # Drupal site preparation follows standard installation process for testing
 
