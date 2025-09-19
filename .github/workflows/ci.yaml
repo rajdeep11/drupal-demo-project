@@ -1,93 +1,92 @@
-name: Drupal CI   # Name of the workflow shown in GitHub Actions UI
-# This workflow adheres to Drupal CI standards by using a clear name and standard triggers for automated testing
+name: Drupal CI   # GitHub Actions workflow name
 
-on:
-  push:
-    branches: [ master ]      # Trigger workflow on push to the master branch
-    # Standard practice for Drupal projects to trigger CI on master branch pushes
-  pull_request:
-    branches: [ master ]      # Trigger workflow on PRs targeting the master branch
-    # Ensures code quality checks on pull requests as per Drupal contribution guidelines
+on:   # Workflow trigger events
+  push:   # Trigger on push events
+    branches: [ master ]      # Only on pushes to master branch
+  pull_request:   # Trigger on pull request events
+    branches: [ master ]      # Only on PRs targeting master branch
 
-jobs:
-  build:
-    runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner
+jobs:   # Workflow jobs
+  build:   # Build job
+    runs-on: ubuntu-latest   # Use latest Ubuntu runner
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4   # Pull repo code into runner
+    steps:   # Steps in build job
+      - name: Checkout code   # Checkout repository code
+        uses: actions/checkout@v4
 
-      - name: Set up PHP 8.3
-        uses: shivammathur/setup-php@v2   # Action to configure PHP
+      - name: Set up PHP 8.3   # Setup PHP environment
+        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'              # Use latest stable PHP 8.3
-          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
-          coverage: none
+          php-version: '8.3'              # PHP version 8.3
+          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl   # Required PHP extensions
+          coverage: none   # Disable coverage
 
-      - name: Validate Composer files
-        run: composer validate --strict   # Check composer.json/lock validity
+      - name: Validate Composer files   # Validate composer.json and composer.lock
+        run: composer validate --strict
 
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader   # Production deps only
+      - name: Install Composer dependencies   # Install production dependencies
+        run: composer install --no-dev --optimize-autoloader
 
-      - name: Upload build artifact
+      - name: Upload build artifact   # Upload build artifacts for test job
         uses: actions/upload-artifact@v4
         with:
           name: drupal-build
-          path: |                         # Store for test job
+          path: |
             vendor
             web
             composer.json
             composer.lock
 
-  test:
+  test:   # Test job
     runs-on: ubuntu-latest
-    needs: build                         # Ensure build finishes first
-    services:
-      mysql:
-        image: mysql:8.0                 # Use MySQL 8.0
-        env:                             # DB creds from secrets
+    needs: build   # Depends on build job
+    services:   # Services required for tests
+      mysql:   # MySQL service
+        image: mysql:8.0
+        env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
           MYSQL_USER: ${{ secrets.MYSQL_USER }}
           MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
-        ports: [3306:3306]               # Expose DB
+        ports: [3306:3306]
         options: >-
           --health-cmd="mysqladmin ping -h localhost"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=3
 
-    steps:
-      - name: Checkout code
+    steps:   # Steps in test job
+      - name: Checkout code   # Checkout repository code
         uses: actions/checkout@v4
 
-      - name: Download build artifact
+      - name: Download build artifact   # Download build artifacts from build job
         uses: actions/download-artifact@v4
         with:
           name: drupal-build
           path: .
 
-      - name: Set up PHP 8.3
+      - name: Set up PHP 8.3   # Setup PHP environment
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
           coverage: none
 
-      - name: Install Composer (with dev dependencies)
+      - name: Install Composer (with dev dependencies)   # Install all dependencies including dev
         run: |
-          rm -rf vendor     # Remove artifact vendor (prod-only deps)
-          composer install  # Fresh install with dev deps
+          rm -rf vendor
+          composer install
 
-      - name: Verify Drush is available
+      - name: Verify Drush is available   # Check Drush CLI tool
         run: vendor/bin/drush --version
-      - name: Install Drupal (using Drush)
+
+      - name: Install Drupal (using Drush)   # Install Drupal site for testing
         run: |
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php
           vendor/bin/drush si standard --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
-        # Installs Drupal site using Drush + DB service
 
-      - name: Run PHPUnit unit tests
+      - name: Ensure Unit test directory exists   # Create unit test directory if missing
+        run: mkdir -p web/modules/custom/tests/Unit
+
+      - name: Run PHPUnit unit tests   # Run unit tests
         run: vendor/bin/phpunit --testsuite=unit
-        # Only run Drupal unit testsuite
