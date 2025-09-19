@@ -85,10 +85,10 @@ jobs:
         run: |
           mkdir -p web/sites/default/files                # Create files directory
           chmod -R 777 web/sites/default/files            # Make it writable
-          cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true  
+          cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true
           # Copy example settings.local.php if available (ignore errors if missing)
           ./vendor/bin/drush si standard \                # Install Drupal with 'standard' profile
-            --db-url=mysql://mysql_user:mysql_password@127.0.0.1:3306/drupal -y
+            --db-url=mysql://root:mysql_root_password@127.0.0.1:3306/drupal -y
           ./vendor/bin/drush cr                          # Rebuild Drupal cache
         # Drupal site preparation follows standard installation process for testing
 
