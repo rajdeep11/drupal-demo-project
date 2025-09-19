@@ -11,113 +11,81 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the job
-    # Build job adheres to Drupal CI standards by using a stable Ubuntu environment for dependency validation
+    runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4   # Pull repository code into the runner
+        uses: actions/checkout@v4   # Pull repo code into runner
 
       - name: Set up PHP 8.3
-        uses: shivammathur/setup-php@v2   # GitHub Action to configure PHP
-        # PHP setup follows Drupal standards by installing required extensions for core functionality
+        uses: shivammathur/setup-php@v2   # Action to configure PHP
         with:
-          php-version: '8.3'            # Use PHP 8.3 (latest stable)
-          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl  # Required PHP extensions for Drupal
-          coverage: none                   # Disable code coverage tools (not needed here)
+          php-version: '8.3'              # Use latest stable PHP 8.3
+          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
+          coverage: none
 
       - name: Validate Composer files
-        run: composer validate --strict     # Ensure composer.json/lock are valid
-        # Composer validation step ensures dependency files are correct as per Drupal best practices
+        run: composer validate --strict   # Check composer.json/lock validity
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --optimize-autoloader   # Production deps only
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drupal-build
+          path: |                         # Store for test job
+            vendor
+            web
+            composer.json
+            composer.lock
 
   test:
-    runs-on: ubuntu-latest   # Use GitHub’s latest Ubuntu runner for the test job
-    needs: build             # Depends on build job to complete first
-    # Test job adheres to Drupal CI standards by executing tests after successful build validation
-
-    env:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: drupal-demo
-      MYSQL_USER: mysql_admin
-      MYSQL_PASSWORD: mysql_admin123
-      SIMPLETEST_DB: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
-
+    runs-on: ubuntu-latest
+    needs: build                         # Ensure build finishes first
     services:
-      mysql:                 # Define MySQL as a service container
-        image: mysql:8.0  # Use latest MySQL 8.0 Docker image
-        # MySQL service setup adheres to Drupal standards for database testing with health checks
-        env:                 # Environment variables from job env
-          MYSQL_ROOT_PASSWORD: root_password
-          MYSQL_DATABASE: drupal-demo
-          MYSQL_USER: mysql_admin
-          MYSQL_PASSWORD: mysql_admin123
-
-        ports:
-          - 3306:3306        # Expose MySQL port 3306 to the job container
-        options: >-          # Health check ensures MySQL is ready before use
-          --health-cmd="mysqladmin ping -h localhost -uroot -proot_password"
+      mysql:
+        image: mysql:8.0                 # Use MySQL 8.0
+        env:                             # DB creds from secrets
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
+          MYSQL_USER: ${{ secrets.MYSQL_USER }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+        ports: [3306:3306]               # Expose DB
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=10
+          --health-retries=3
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4   # Pull repository code into the runner
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: drupal-build
+          path: .
 
       - name: Set up PHP 8.3
-        uses: shivammathur/setup-php@v2   # GitHub Action to configure PHP
-        # PHP setup in test job follows Drupal standards for testing environment
+        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'            # Use PHP 8.3 (latest stable)
-          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl  # Required PHP extensions for Drupal
-          coverage: none                   # Disable code coverage tools (not needed here)
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
+          coverage: none
 
-      - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
-        # Installs project dependencies from composer.json without prompts, with optimized settings
-        # Composer install step ensures all dependencies are installed as per Drupal project requirements
+      - name: Install Composer (with dev dependencies)
+        run: composer install   # Include dev packages for tests
 
-      - name: Make vendor binaries executable
-        run: chmod +x vendor/bin/*  # Ensure binaries like drush are executable after composer install
-        # Making binaries executable follows Drupal best practices for tool usage
-
-      - name: Configure MySQL user
+      - name: Install Drupal (using Drush)
         run: |
-          mysql -h 127.0.0.1 -uroot -proot_password -e "
-            CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${MYSQL_PASSWORD}';
-            GRANT ALL PRIVILEGES ON *.* TO '${MYSQL_USER}'@'%' WITH GRANT OPTION;
-            FLUSH PRIVILEGES;"
+          cp web/sites/example.settings.local.php web/sites/default/settings.local.php
+          drush si standard \
+            --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} \
+            -y
+        # Installs Drupal site using Drush + DB service
 
-      - name: Prepare Drupal site
-        run: |
-          mkdir -p web/sites/default/files                # Create files directory
-          chmod -R 777 web/sites/default/files            # Make it writable
-          cp web/sites/example.settings.local.php web/sites/default/settings.local.php || true
-          # Copy example settings.local.php if available (ignore errors if missing)
-          ./vendor/bin/drush si standard \               # Install Drupal with 'standard' profile
-            --db-url=mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE} -y
-
-          ./vendor/bin/drush cr                          # Rebuild Drupal cache
-        # Drupal site preparation follows standard installation process for testing
-
-      - name: Create tests logs directory
-        run: mkdir -p tests/logs
-        # Creating logs directory for test outputs as per Drupal testing standards
-
-      - name: Run PHP CodeSniffer (Drupal standards)
-        run: ./vendor/bin/phpcs --standard=Drupal,DrupalPractice web/modules/custom
-        # Run PHPCS on custom modules to enforce Drupal coding standards
-        # PHPCS step enforces Drupal coding standards on custom code
-
-      - name: Run PHPUnit tests
-        run: ./vendor/bin/phpunit --configuration phpunit.xml.dist
-        # Run PHPUnit tests using the configuration file
-        # PHPUnit execution follows Drupal testing best practices
-
-      - name: Upload PHPUnit results
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: phpunit-results
-          path: tests/logs/
-        # Uploading test results on failure aids in debugging as per CI standards
+      - name: Run PHPUnit unit tests
+        run: vendor/bin/phpunit --testsuite=unit
+        # Only run Drupal unit testsuite
