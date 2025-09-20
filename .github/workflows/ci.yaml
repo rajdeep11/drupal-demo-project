@@ -69,7 +69,7 @@ jobs:   # Container for all workflow jobs
       # Step 4: Install production dependencies
       # Installs PHP packages defined in composer.json for production use
       - name: Install Composer dependencies   # Installs all required PHP packages
-        run: composer install --no-dev --optimize-autoloader --no-scripts
+        run: composer install --optimize-autoloader --no-scripts
         # Flags explained:
         # --no-dev: Skip development-only packages to reduce build size
         # --optimize-autoloader: Speed up class loading in production
