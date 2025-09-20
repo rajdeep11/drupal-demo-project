@@ -89,4 +89,4 @@ jobs:   # Workflow jobs
         run: mkdir -p web/modules/custom/tests/Unit
 
       - name: Run PHPUnit unit tests   # Run unit tests
-        run: vendor/bin/phpunit --testsuite=unit
+        run: ./vendor/bin/phpunit --testsuite=unit
