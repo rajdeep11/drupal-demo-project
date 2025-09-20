@@ -95,25 +95,21 @@ jobs:   # Container for all workflow jobs
     # Test Services Configuration
     # =====================================================
     # Services provide external dependencies like databases for testing
-    services:   # Container services available during test execution
-      mysql:   # MySQL database service for Drupal integration tests
-        image: mysql:8.0   # MySQL 8.0 chosen for modern Drupal compatibility
+    services:
+      mysql:
+        image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
           MYSQL_USER: ${{ secrets.MYSQL_USER }}
           MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
         ports: [3306:3306]
+        # Health check ensures MySQL is ready before running tests
         options: >-
           --health-cmd="mysqladmin ping -h localhost"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=3
-          # Health check configuration ensures MySQL is ready before running tests
-          # - mysqladmin ping: Command to check database connectivity
-          # - 10s interval: Check every 10 seconds
-          # - 5s timeout: Give up if check takes longer than 5 seconds
-          # - 3 retries: Allow up to 3 failed checks before marking unhealthy
 
     # =====================================================
     # Test Job Steps
