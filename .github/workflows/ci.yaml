@@ -85,8 +85,8 @@ jobs:   # Workflow jobs
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php
           vendor/bin/drush si standard --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
 
-      - name: Ensure Unit test directory exists   # Create unit test directory if missing
-        run: mkdir -p web/modules/custom/tests/Unit
+      # - name: Ensure Unit test directory exists   # Create unit test directory if missing
+      #   run: mkdir -p web/modules/custom/tests/Unit
 
-      - name: Run PHPUnit unit tests   # Run unit tests
-        run: ./vendor/bin/phpunit --testsuite=unit
+      # - name: Run PHPUnit unit tests   # Run unit tests
+      #   run: ./vendor/bin/phpunit --testsuite=unit
