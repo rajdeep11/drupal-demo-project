@@ -75,7 +75,7 @@ jobs:   # Workflow jobs
       - name: Install Composer (with dev dependencies)   # Install all dependencies including dev
         run: |
           rm -rf vendor
-          composer install
+          composer install --no-dev --optimize-autoloader --no-scripts
 
       - name: Verify Drush is available   # Check Drush CLI tool
         run: vendor/bin/drush --version
@@ -84,6 +84,11 @@ jobs:   # Workflow jobs
         run: |
           cp web/sites/example.settings.local.php web/sites/default/settings.local.php
           vendor/bin/drush si standard --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
+
+      - name: Check coding standards        # Checking coding standards.
+        run: |
+          ./vendor/bin/phpcs --config-set installed_paths vendor/drupal/coder/coder_sniffer
+          ./vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,install,js modules/commerce_product_saleprice
 
       # - name: Ensure Unit test directory exists   # Create unit test directory if missing
       #   run: mkdir -p web/modules/custom/tests/Unit
