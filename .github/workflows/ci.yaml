@@ -99,11 +99,11 @@ jobs:   # Container for all workflow jobs
       mysql:   # MySQL database service for Drupal integration tests
         image: mysql:8.0   # MySQL 8.0 chosen for modern Drupal compatibility
         env:
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}   # Database root password from GitHub secrets
-          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}            # Database name from GitHub secrets
-          MYSQL_USER: ${{ secrets.MYSQL_USER }}                    # Database user from GitHub secrets
-          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}            # Database password from GitHub secrets
-        ports: [3306:3306]   # Expose MySQL port 3306 for connections
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_DATABASE: ${{ secrets.MYSQL_DATABASE }}
+          MYSQL_USER: ${{ secrets.MYSQL_USER }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+        ports: [3306:3306]
         options: >-
           --health-cmd="mysqladmin ping -h localhost"
           --health-interval=10s
