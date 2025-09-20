@@ -152,7 +152,7 @@ jobs:   # Container for all workflow jobs
       - name: Install Composer (with dev dependencies)   # Install all dependencies including development packages
         run: |
           rm -rf vendor   # Remove downloaded vendor directory
-          composer install --no-dev --optimize-autoloader --no-scripts   # Reinstall with same flags as build
+          composer install --optimize-autoloader --no-scripts   # Reinstall with same flags as build
 
       # Step 5: Verify Drush availability
       # Drush is the Drupal command-line tool used for site installation and management
