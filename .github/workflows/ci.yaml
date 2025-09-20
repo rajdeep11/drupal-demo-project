@@ -69,7 +69,7 @@ jobs:   # Container for all workflow jobs
       # Step 4: Install production dependencies
       # Installs PHP packages defined in composer.json for production use
       - name: Install Composer dependencies   # Installs all required PHP packages
-        run: composer install
+        run: composer install --no-dev --optimize-autoloader --no-scripts
 
       # Step 5: Upload build artifacts
       # Saves build output for use by dependent jobs (test job)
@@ -78,10 +78,10 @@ jobs:   # Container for all workflow jobs
         with:
           name: drupal-build   # Artifact name (used when downloading)
           path: |
-            vendor            # PHP dependencies installed by Composer
-            web               # Drupal web root directory
-            composer.json     # Dependency configuration
-            composer.lock     # Locked dependency versions for reproducibility
+            vendor
+            web
+            composer.json
+            composer.lock
 
   # =====================================================
   # Test Job: Integration Testing with Database
@@ -148,7 +148,7 @@ jobs:   # Container for all workflow jobs
       - name: Install Composer (with dev dependencies)   # Install all dependencies including development packages
         run: |
           rm -rf vendor   # Remove downloaded vendor directory
-          composer install # Reinstall with same flags as build
+          composer install --no-dev --optimize-autoloader --no-scripts # Reinstall with same flags as build
 
       # Step 5: Verify Drush availability
       # Drush is the Drupal command-line tool used for site installation and management
