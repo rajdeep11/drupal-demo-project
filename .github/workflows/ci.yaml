@@ -15,23 +15,23 @@
 # - PHP 8.3+ compatible Drupal project structure
 # =====================================================
 
-name: Drupal CI   # Workflow name displayed in GitHub Actions interface
+name: Drupal CI
 
 # =====================================================
 # Workflow Triggers
 # =====================================================
 # This section defines when the workflow should run automatically
-on:   # Workflow trigger configuration
-  push:   # Trigger workflow when code is pushed to repository
-    branches: [ master ]      # Only run on pushes to master branch (production branch)
-  pull_request:   # Trigger workflow when pull requests are created/updated
-    branches: [ master ]      # Only run on PRs targeting master branch
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
 
 # =====================================================
 # Jobs Definition
 # =====================================================
 # Jobs run in parallel by default, but can be configured to depend on each other
-jobs:   # Container for all workflow jobs
+jobs:
 
   # =====================================================
   # Build Job: Dependency Installation & Artifact Creation
@@ -39,44 +39,44 @@ jobs:   # Container for all workflow jobs
   # This job installs PHP dependencies and creates build artifacts that will be
   # reused by the test job. This approach saves time and ensures consistent
   # dependency versions across all test runs.
-  build:   # Build job identifier
-    runs-on: ubuntu-latest   # Use latest Ubuntu runner (free tier, maintained by GitHub)
+  build:
+    runs-on: ubuntu-latest
 
     # =====================================================
     # Build Job Steps
     # =====================================================
-    steps:   # Sequential steps executed in the build job
+    steps:
 
       # Step 1: Checkout repository code
       # Downloads the source code from the repository to the runner's workspace
-      - name: Checkout code   # Descriptive name for this step
-        uses: actions/checkout@v4   # GitHub's checkout action (v4 is latest stable)
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       # Step 2: Set up PHP environment
       # Configures PHP runtime with required version and extensions for Drupal
-      - name: Set up PHP 8.3   # Step name indicating PHP version
-        uses: shivammathur/setup-php@v2   # Third-party action for PHP setup
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'              # PHP 8.3 chosen for modern Drupal compatibility and security
-          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl   # Essential PHP extensions for Drupal
-          coverage: none   # Disable code coverage to speed up builds (not needed for basic CI)
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
+          coverage: none
 
       # Step 3: Validate Composer configuration
       # Ensures composer.json and composer.lock are valid and consistent
-      - name: Validate Composer files   # Validates project dependencies configuration
-        run: composer validate --strict   # Strict validation catches potential issues early
+      - name: Validate Composer files
+        run: composer validate --strict
 
       # Step 4: Install production dependencies
       # Installs PHP packages defined in composer.json for production use
-      - name: Install Composer dependencies   # Installs all required PHP packages
+      - name: Install Composer dependencies
         run: composer install --no-dev --optimize-autoloader --no-scripts
 
       # Step 5: Upload build artifacts
       # Saves build output for use by dependent jobs (test job)
-      - name: Upload build artifact   # Creates downloadable package of build outputs
-        uses: actions/upload-artifact@v4   # GitHub's artifact upload action
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: drupal-build   # Artifact name (used when downloading)
+          name: drupal-build
           path: |
             vendor
             web
@@ -88,9 +88,9 @@ jobs:   # Container for all workflow jobs
   # =====================================================
   # This job runs integration tests using a real database setup.
   # It depends on the build job to ensure consistent dependency versions.
-  test:   # Test job identifier
-    runs-on: ubuntu-latest   # Use latest Ubuntu runner
-    needs: build   # Wait for build job to complete before starting (dependency)
+  test:
+    runs-on: ubuntu-latest
+    needs: build
     # =====================================================
     # Test Services Configuration
     # =====================================================
@@ -114,54 +114,49 @@ jobs:   # Container for all workflow jobs
     # =====================================================
     # Test Job Steps
     # =====================================================
-    steps:   # Sequential steps executed in the test job
+    steps:
 
       # Step 1: Checkout repository code
       # Downloads source code to prepare for testing
-      - name: Checkout code   # Get the latest code from repository
-        uses: actions/checkout@v4   # Use same checkout action as build job
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       # Step 2: Download build artifacts
       # Retrieves the build outputs created by the build job
-      - name: Download build artifact   # Download previously uploaded build files
-        uses: actions/download-artifact@v4   # GitHub's artifact download action
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
         with:
-          name: drupal-build   # Must match the artifact name from build job
-          path: .              # Download to current directory (overwrites local files)
+          name: drupal-build
+          path: .
 
       # Step 3: Set up PHP environment
       # Configures PHP runtime identical to build job for consistency
-      - name: Set up PHP 8.3   # Ensure PHP matches build environment
-        uses: shivammathur/setup-php@v2   # Same PHP setup action as build job
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'   # Same PHP version for consistency
-          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl   # Same extensions as build job
-          coverage: none   # Disable coverage for faster test execution
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, xml, ctype, iconv, intl
+          coverage: none
 
       # Step 4: Install Composer dependencies
       # Note: This overwrites the vendor directory downloaded from artifacts
       # This is intentional to ensure clean dependency state for testing
-      - name: Install Composer (with dev dependencies)   # Install all dependencies including development packages
+      - name: Install Composer (with dev dependencies)
         run: |
-          rm -rf vendor   # Remove downloaded vendor directory
-          composer install --no-scripts # Reinstall with same flags as build
+          rm -rf vendor
+          composer install --no-scripts
 
       # Step 5: Verify Drush availability
       # Drush is the Drupal command-line tool used for site installation and management
-      - name: Verify Drush is available   # Confirm Drush CLI tool is installed and accessible
-        run: vendor/bin/drush --version   # Check Drush version and availability
+      - name: Verify Drush is available
+        run: vendor/bin/drush --version
 
       # Step 6: Install Drupal site
       # Creates a fresh Drupal installation in the database for testing
-      - name: Install Drupal (using Drush)   # Set up Drupal site using Drush commands
+      - name: Install Drupal (using Drush)
         run: |
-          cp web/sites/example.settings.local.php web/sites/default/settings.local.php   # Copy example settings file
+          cp web/sites/example.settings.local.php web/sites/default/settings.local.php
           vendor/bin/drush si standard --db-url=mysql://${{ secrets.MYSQL_USER }}:${{ secrets.MYSQL_PASSWORD }}@127.0.0.1:3306/${{ secrets.MYSQL_DATABASE }} -y
-          # Drush site install command:
-          # - si: Site install command
-          # - standard: Use standard installation profile
-          # - --db-url: Database connection string using secrets
-          # - -y: Answer yes to all prompts (non-interactive)
 
       # =====================================================
       # Commented Test Sections
@@ -178,3 +173,72 @@ jobs:   # Container for all workflow jobs
       # This executes the Drupal unit test suite using PHPUnit
       # - name: Run PHPUnit unit tests   # Execute unit test suite
       #   run: ./vendor/bin/phpunit --testsuite=unit   # Run tests with unit test suite configuration
+
+  # =====================================================
+  # Push to GHCR Job: Build and Push Docker Image
+  # =====================================================
+  # This job builds and pushes a Docker image to GitHub Container Registry (GHCR)
+  # after successful build and test jobs. It runs only on the master branch.
+  push-to-ghcr:
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    if: github.ref == 'refs/heads/master'
+
+    # =====================================================
+    # Push to GHCR Job Steps
+    # =====================================================
+    steps:
+
+      # Step 1: Checkout repository code
+      # Downloads the source code from the repository to the runner's workspace
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Docker Buildx
+      # Enables advanced Docker build features including multi-platform builds and caching
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Step 3: Cache Docker layers
+      # Speeds up subsequent builds by reusing previously built layers
+      - name: Cache Docker layers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-
+
+      # Step 4: Log in to GitHub Container Registry
+      # Authenticates with GHCR using GitHub token for secure image pushing
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GH_TOKEN }}
+
+      # Step 5: Generate date tag
+      # Creates a dynamic tag based on current date in MM-DD format
+      - name: Generate date tag
+        run: echo "DATE_TAG=$(date +'%m-%d')" >> $GITHUB_ENV
+
+      # Step 6: Build and push Docker image
+      # Builds the Docker image with multiple tags and pushes to GHCR
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.DATE_TAG }}
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
+
+      # Step 7: Move cache
+      # Updates the cache directory with newly built layers for future runs
+      - name: Move cache
+        run: |
+          rm -rf /tmp/.buildx-cache
+          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
