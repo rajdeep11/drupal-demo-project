@@ -193,12 +193,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Step 2: Set up Docker Buildx
+      # Step 2: Download build artifact
+      # Retrieves the build outputs created by the build job
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: drupal-build
+          path: .
+
+      # Step 3: Set up Docker Buildx
       # Enables advanced Docker build features including multi-platform builds and caching
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Step 3: Cache Docker layers
+      # Step 4: Cache Docker layers
       # Speeds up subsequent builds by reusing previously built layers
       - name: Cache Docker layers
         uses: actions/cache@v4
@@ -208,7 +216,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-buildx-
 
-      # Step 4: Log in to GitHub Container Registry
+      # Step 5: Log in to GitHub Container Registry
       # Authenticates with GHCR using GitHub token for secure image pushing
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -217,12 +225,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GH_TOKEN }}
 
-      # Step 5: Generate date tag
+      # Step 6: Generate date tag
       # Creates a dynamic tag based on current date in MM-DD format
       - name: Generate date tag
         run: echo "DATE_TAG=$(date +'%m-%d')" >> $GITHUB_ENV
 
-      # Step 6: Build and push Docker image
+      # Step 7: Build and push Docker image
       # Builds the Docker image with multiple tags and pushes to GHCR
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
@@ -235,7 +243,7 @@ jobs:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
 
-      # Step 7: Move cache
+      # Step 8: Move cache
       # Updates the cache directory with newly built layers for future runs
       - name: Move cache
         run: |
