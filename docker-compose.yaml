@@ -1,6 +1,6 @@
 services:
   drupal:
-    build: .
+    image: ghcr.io/rajdeep11/drupal-demo-app:latest
     container_name: drupal-demo-app
     ports:
       - "8080:80"
@@ -12,17 +12,15 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    command: ["/bin/bash", "-lc", "until </dev/tcp/mysql-service/3306; do sleep 1; done; exec apache2-foreground"]
     networks:
       - drupal-network
 
   mysql-service:
-    image: mysql:8.0
+    image: ghcr.io/rajdeep11/drupal-demo-mysql:latest
     container_name: drupal-demo-db
     env_file:
       - .env
-    volumes:
-      - db_data:/var/lib/mysql
-      - ./sync/db_dump:/docker-entrypoint-initdb.d
     ports:
       - "3306:3306"
     networks:

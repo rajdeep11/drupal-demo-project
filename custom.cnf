@@ -1,0 +1,15 @@
+[mysqld]
+bind-address = 0.0.0.0
+# Character set — important for Drupal
+character-set-server  = utf8mb4
+collation-server      = utf8mb4_general_ci
+
+# Allow larger imports (increase if your dump is big)
+max_allowed_packet    = 256M
+
+# InnoDB tuning
+innodb_buffer_pool_size = 256M
+innodb_log_file_size    = 64M
+
+[client]
+default-character-set = utf8mb4
