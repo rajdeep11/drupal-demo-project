@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-config
+  namespace: drupal-demo-project
+data:
+  MYSQL_DATABASE: "drupal-demo"
+  MYSQL_DB_HOST: "mysql-service"
+  MYSQL_DB_PORT: "3306"
