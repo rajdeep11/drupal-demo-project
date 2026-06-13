@@ -76,3 +76,6 @@ Thumbs.db
 # Other files
 # ------------------------------------------------------------------------------
 /helpful.md
+
+# Kubernetes
+k8s/mysql-secret.yaml
