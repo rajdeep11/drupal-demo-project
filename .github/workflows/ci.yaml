@@ -166,13 +166,13 @@ jobs:
 
       # Create unit test directory structure if it doesn't exist
       # This ensures the directory structure matches PHPUnit expectations
-      # - name: Ensure Unit test directory exists   # Create test directory structure
-      #   run: mkdir -p web/modules/custom/tests/Unit   # Create nested directory structure
+      - name: Ensure Unit test directory exists
+        run: mkdir -p web/modules/custom/test_module/tests/Unit
 
       # Run PHPUnit unit tests
       # This executes the Drupal unit test suite using PHPUnit
-      # - name: Run PHPUnit unit tests   # Execute unit test suite
-      #   run: ./vendor/bin/phpunit --testsuite=unit   # Run tests with unit test suite configuration
+      - name: Run PHPUnit unit tests
+        run: vendor/bin/phpunit --testsuite=unit --colors=always
 
   # =====================================================
   # Push to GHCR Job: Build and Push Docker Image
