@@ -14,7 +14,7 @@ function test_module_help($route_name, RouteMatchInterface $route_match) {
   switch ($route_name) {
     case 'help.page.test_module':
       return [
-        '#markup' => t('This is a test module to verify custom module functionality.'),
+        '#markup' => 'This is a test module to verify custom module functionality.',
       ];
   }
 }

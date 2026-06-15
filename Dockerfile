@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     zip \
     unzip \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite
@@ -27,19 +27,17 @@ COPY composer.json composer.lock ./
 # Install deps (skip scripts first)
 RUN composer install --no-dev --optimize-autoloader --no-scripts
 
-# Install Drush globally
-RUN composer global require drush/drush
-ENV PATH="${PATH}:/root/.composer/vendor/bin"
+ENV PATH="${PATH}:/var/www/html/vendor/bin"
 
 # Copy the rest of the project
-COPY . .
+# COPY . .
 
 # Apache docroot for Drupal (if your root is web/)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/web
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-# RUN chown -R www-data:www-data /var/www/html
+# Copy project files with correct ownership in one step
 COPY --chown=www-data:www-data . /var/www/html
 
 EXPOSE 80

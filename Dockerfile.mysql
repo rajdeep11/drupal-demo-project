@@ -3,7 +3,7 @@ FROM mysql:8.0
 # Labels for GHCR metadata
 LABEL org.opencontainers.image.title="drupal-demo-mysql"
 LABEL org.opencontainers.image.description="MySQL 8.0 pre-loaded with Drupal demo DB dump"
-LABEL org.opencontainers.image.source="https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPO>"
+LABEL org.opencontainers.image.source="https://github.com/rajdeep11/drupal-demo-project"
 
 # Copy custom MySQL config for performance tuning (optional but recommended)
 COPY ./custom.cnf /etc/mysql/conf.d/custom.cnf

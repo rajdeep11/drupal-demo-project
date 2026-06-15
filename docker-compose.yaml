@@ -12,7 +12,6 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    command: ["/bin/bash", "-lc", "until </dev/tcp/mysql-service/3306; do sleep 1; done; exec apache2-foreground"]
     networks:
       - drupal-network
 
@@ -21,17 +20,14 @@ services:
     container_name: drupal-demo-db
     env_file:
       - .env
-    ports:
-      - "3306:3306"
+    expose:
+      - "3306"
     networks:
       - drupal-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
-
-volumes:
-  db_data:
 
 networks:
   drupal-network:
