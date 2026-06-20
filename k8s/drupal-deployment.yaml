@@ -15,6 +15,10 @@ spec:
       labels:
         app: drupal-app
     spec:
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z mysql-service 3306; do echo waiting for mysql; sleep 2; done']
       containers:
         - name: drupal
           image: ghcr.io/rajdeep11/drupal-demo-app:latest
@@ -26,7 +30,6 @@ spec:
                 name: mysql-config
             - secretRef:
                 name: mysql-secret
-          command: ["/bin/bash", "-lc", "until </dev/tcp/mysql-service/3306; do sleep 1; done; exec apache2-foreground"]
           resources:
             requests:
               memory: "256Mi"
