@@ -1,0 +1,24 @@
+---
+- name: Check if k3s is already installed
+  stat:
+    path: /usr/local/bin/k3s
+  register: k3s_binary
+
+- name: Download k3s install script
+  get_url:
+    url: https://get.k3s.io
+    dest: /tmp/k3s-install.sh
+    mode: '0755'
+  when: not k3s_binary.stat.exists
+
+- name: Run k3s install script
+  command: /tmp/k3s-install.sh
+  when: not k3s_binary.stat.exists
+  environment:
+    INSTALL_K3S_EXEC: "--write-kubeconfig-mode 644 --disable traefik --disable servicelb --disable metrics-server"  
+
+- name: Ensure k3s service is enabled and running
+  systemd:
+    name: k3s
+    enabled: true
+    state: started
