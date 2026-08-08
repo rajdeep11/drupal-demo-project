@@ -6,7 +6,7 @@ metadata:
   labels:
     app: drupal-app
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: drupal-app
@@ -32,11 +32,11 @@ spec:
                 name: mysql-secret
           resources:
             requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
               memory: "256Mi"
               cpu: "250m"
-            limits:
-              memory: "512Mi"
-              cpu: "500m"
           readinessProbe:
             httpGet:
               path: /

@@ -1,0 +1,14 @@
+instance_type      = "t3.micro"
+ami_id             = "ami-xxxxxxxxxxxxxxxxx"
+key_name           = "your-key-pair-name"
+environment_tag    = "development"
+region             = "ap-south-1"
+availability_zones = ["ap-south-1a", "ap-south-1b", "ap-south-1c"]
+vpc_id             = "vpc-xxxxxxxxxxxxxxxxx"
+# ssh_allowed_cidr is auto-fetched at apply time via checkip.amazonaws.com
+# No manual configuration needed
+
+default_tags = {
+  Project   = "drupal-demo-project"
+  ManagedBy = "YourName"
+}
